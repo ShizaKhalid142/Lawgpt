@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from typing import List, Dict, Optional
 import httpx
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -28,6 +28,8 @@ app = FastAPI(
 )
 
 # Add CORS middleware
+# NOTE: In production, restrict allow_origins to specific domains
+# and set allow_credentials=False when using wildcard origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -38,6 +40,9 @@ app.add_middleware(
 
 # In-memory storage for conversation history
 # Structure: {user_id: [messages]}
+# NOTE: This is suitable for development and small-scale use.
+# For production, consider using a persistent storage backend (Redis, PostgreSQL, etc.)
+# with proper TTL and cleanup mechanisms to prevent memory leaks.
 conversation_history: Dict[str, List[Dict]] = {}
 
 
@@ -106,9 +111,10 @@ async def query_openweb_ui(messages: List[Dict], model: str = "llama3.2:latest")
             
             # Extract the assistant's response
             if "choices" in data and len(data["choices"]) > 0:
-                return data["choices"][0]["message"]["content"]
-            else:
-                raise ValueError("Unexpected response format from OpenWeb UI API")
+                choice = data["choices"][0]
+                if "message" in choice and "content" in choice["message"]:
+                    return choice["message"]["content"]
+            raise ValueError("Unexpected response format from OpenWeb UI API")
                 
     except httpx.RequestError as e:
         raise HTTPException(
@@ -135,7 +141,7 @@ def add_to_history(user_id: str, role: str, content: str) -> None:
     message = {
         "role": role,
         "content": content,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
     conversation_history[user_id].append(message)
 
@@ -195,7 +201,7 @@ async def chat(request: ChatRequest):
         user_id=request.user_id,
         message=request.message,
         response=assistant_response,
-        timestamp=datetime.utcnow().isoformat()
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
@@ -245,7 +251,7 @@ async def health_check():
     """Health check endpoint"""
     return {
         "status": "healthy",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "active_users": len(conversation_history)
     }
 

@@ -59,6 +59,14 @@ API_PORT=8000
 
 ## Running the Application
 
+### Option 1: Using the startup script (Linux/Mac)
+
+```bash
+./start.sh
+```
+
+### Option 2: Direct Python execution
+
 Start the FastAPI server:
 
 ```bash
@@ -69,6 +77,24 @@ Or using uvicorn directly:
 
 ```bash
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+### Option 3: Using Docker
+
+Build and run with Docker:
+
+```bash
+# Build the image
+docker build -t lawgpt-api .
+
+# Run the container
+docker run -p 8000:8000 --env-file .env lawgpt-api
+```
+
+Or use Docker Compose:
+
+```bash
+docker-compose up -d
 ```
 
 The API will be available at `http://localhost:8000`
@@ -234,12 +260,28 @@ User → FastAPI → OpenWeb UI API → LLM
 
 ## Development
 
+### Running the Example Script
+
+To see the API in action:
+
+```bash
+# Make sure the API is running first
+python main.py
+
+# In another terminal, run the example
+python example_usage.py
+```
+
 ### Project Structure
 
 ```
 LawGPT/
 ├── main.py              # FastAPI application
+├── example_usage.py     # Example usage script
+├── start.sh            # Startup script (Linux/Mac)
 ├── requirements.txt     # Python dependencies
+├── Dockerfile          # Docker configuration
+├── docker-compose.yml  # Docker Compose configuration
 ├── .env.example         # Example environment configuration
 ├── .gitignore          # Git ignore file
 └── README.md           # This file

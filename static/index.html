@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Law GPT - Dota 2 Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e6e6e6;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.3), rgba(184, 15, 10, 0.3));
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5em;
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5),
+                         0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .user-id {
+            font-size: 0.9em;
+            color: #8ab4f8;
+            padding: 8px 12px;
+            background: rgba(138, 180, 248, 0.1);
+            border: 1px solid #8ab4f8;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .new-chat-btn {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #d32f2f, #c62828);
+            color: white;
+            border: 2px solid #d4af37;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.4);
+        }
+
+        .new-chat-btn:hover {
+            background: linear-gradient(135deg, #e53935, #d32f2f);
+            box-shadow: 0 0 25px rgba(211, 47, 47, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .history-box {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 3px solid #d4af37;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7),
+                        0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .history-box::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .history-box::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .history-box::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(56, 142, 60, 0.2));
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .message-bot {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.2), rgba(25, 118, 210, 0.2));
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .message-label {
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .message-user .message-label {
+            color: #4caf50;
+        }
+
+        .message-bot .message-label {
+            color: #2196f3;
+        }
+
+        .message-text {
+            color: #e6e6e6;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.2), rgba(245, 124, 0, 0.2));
+            border-left: 4px solid #ff9800;
+            border-radius: 8px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 152, 0, 0.3);
+            border-top-color: #ff9800;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .input-container {
+            display: flex;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 3px solid #d4af37;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #8ab4f8;
+            border-radius: 8px;
+            color: #e6e6e6;
+            font-size: 1em;
+            font-family: 'Roboto', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .send-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .send-btn:hover {
+            background: linear-gradient(135deg, #ffd700, #d4af37);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .send-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #8ab4f8;
+            font-size: 1.2em;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">⚔️ Law GPT ⚔️</h1>
+            <div class="user-info">
+                <div class="user-id" id="userId">Loading...</div>
+                <button class="new-chat-btn" onclick="newChat()">🔥 New Chat</button>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="history-box" id="historyBox">
+                <div class="empty-state">No messages yet. Start a conversation!</div>
+            </div>
+
+            <div class="input-container">
+                <input 
+                    type="text" 
+                    class="message-input" 
+                    id="messageInput" 
+                    placeholder="Ask your legal question..."
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+        let isLoading = false;
+
+        // Load conversation history on page load
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+                
+                currentUserId = data.user_id;
+                document.getElementById('userId').textContent = `User: ${currentUserId}`;
+                
+                displayHistory(data.history);
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        function displayHistory(history) {
+            const historyBox = document.getElementById('historyBox');
+            
+            if (history.length === 0) {
+                historyBox.innerHTML = '<div class="empty-state">No messages yet. Start a conversation!</div>';
+                return;
+            }
+            
+            historyBox.innerHTML = '';
+            
+            history.forEach(conversation => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-user">
+                        <div class="message-label">⚡ You</div>
+                        <div class="message-text">${escapeHtml(conversation.user)}</div>
+                    </div>
+                    <div class="message-bot">
+                        <div class="message-label">🛡️ Law Bot</div>
+                        <div class="message-text">${escapeHtml(conversation.bot)}</div>
+                    </div>
+                `;
+                
+                historyBox.appendChild(messageDiv);
+            });
+            
+            historyBox.scrollTop = historyBox.scrollHeight;
+        }
+
+        function showLoading() {
+            const historyBox = document.getElementById('historyBox');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.id = 'loadingIndicator';
+            loadingDiv.innerHTML = `
+                <div class="loading-spinner"></div>
+                <div>⚔️ Law Bot is analyzing your query...</div>
+            `;
+            historyBox.appendChild(loadingDiv);
+            historyBox.scrollTop = historyBox.scrollHeight;
+        }
+
+        function hideLoading() {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            if (loadingIndicator) {
+                loadingIndicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            if (isLoading) return;
+            
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            isLoading = true;
+            document.getElementById('sendBtn').disabled = true;
+            
+            // Clear input
+            input.value = '';
+            
+            // Show loading animation
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                if (response.ok) {
+                    // Reload history to show new message
+                    await loadHistory();
+                } else {
+                    console.error('Error sending message');
+                    hideLoading();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                hideLoading();
+            } finally {
+                isLoading = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+        }
+
+        async function newChat() {
+            if (confirm('Are you sure you want to start a new chat? This will clear your current conversation.')) {
+                try {
+                    const response = await fetch('/api/clear-session', {
+                        method: 'POST'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        currentUserId = data.user_id;
+                        document.getElementById('userId').textContent = `User: ${currentUserId}`;
+                        
+                        const historyBox = document.getElementById('historyBox');
+                        historyBox.innerHTML = '<div class="empty-state">No messages yet. Start a conversation!</div>';
+                    }
+                } catch (error) {
+                    console.error('Error clearing session:', error);
+                }
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !isLoading) {
+                sendMessage();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>

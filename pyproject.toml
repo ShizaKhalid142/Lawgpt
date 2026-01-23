@@ -17,4 +17,4 @@ dev = [
 ]
 
 [project.scripts]
-lawgpt = "src.main:main"
+lawgpt = "main:main"

@@ -1,16 +1,29 @@
 import uuid
+import os
 from pathlib import Path
-from typing import List, Dict
-from fastapi import FastAPI, Request, Response
+from typing import List, Dict, Optional
+from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
 import uvicorn
+import httpx
+from dotenv import load_dotenv
 from cached_data import data_store
+
+# Load environment variables
+load_dotenv()
 
 # Get the project root directory (parent of src)
 PROJECT_ROOT = Path(__file__).parent
 STATIC_DIR = PROJECT_ROOT / "static"
+
+# API Configuration
+API_URL = os.getenv("API_URL", "https://lawgptbysamir.thedevrelay.com/api/chat/completions")
+AUTH_TOKEN = os.getenv("AUTH_TOKEN")
+MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4.1-mini")
+COLLECTION_ID = os.getenv("COLLECTION_ID", "f82a5604-fe7a-4bc4-8ef4-9ec735698da0")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME", "Constitution of Pakistan")
 
 app = FastAPI()
 
@@ -77,11 +90,63 @@ async def read_root():
 
 @app.post("/api/message", response_model=MessageResponse, status_code=201)
 async def send_message(message_req: MessageRequest, request: Request):
-    """Accept a user message and return a dummy response"""
+    """Accept a user message and send it to the external API for processing"""
     user_id = get_or_create_user_id(request)
     
-    # Dummy bot response
-    bot_response = f"This is a dummy response from Law Bot regarding: '{message_req.message}'"
+    # Prepare the request body for the external API
+    api_payload = {
+        "model": MODEL_NAME,
+        "messages": [
+            {
+                "role": "user",
+                "content": message_req.message
+            }
+        ],
+        "files": [
+            {
+                "type": "collection",
+                "id": COLLECTION_ID,
+                "name": COLLECTION_NAME
+            }
+        ],
+        "stream": False
+    }
+    
+    # Prepare headers
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {AUTH_TOKEN}"
+    }
+    
+    try:
+        # Make the API call to the external service
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(API_URL, json=api_payload, headers=headers)
+            response.raise_for_status()
+            
+            # Parse the response
+            response_data = response.json()
+            
+            # Extract the bot response from the API response
+            bot_response = ""
+            if "choices" in response_data and len(response_data["choices"]) > 0:
+                choice = response_data["choices"][0]
+                if "message" in choice and "content" in choice["message"]:
+                    bot_response = choice["message"]["content"]
+            
+            # Fallback if response structure is different
+            if not bot_response:
+                bot_response = "I apologize, but I couldn't process your request at the moment. Please try again."
+            
+    except httpx.HTTPStatusError as e:
+        # Handle HTTP errors
+        bot_response = f"Error communicating with Law Bot service: {e.response.status_code}"
+    except httpx.RequestError as e:
+        # Handle connection errors
+        bot_response = "Error: Unable to connect to Law Bot service. Please try again later."
+    except Exception as e:
+        # Handle any other errors
+        bot_response = f"An unexpected error occurred: {str(e)}"
     
     # Store in conversation history
     add_to_conversation_history(user_id, message_req.message, bot_response)

@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Law GPT - Dota 2 Edition</title>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for code syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
 
@@ -28,9 +33,7 @@
             height: 100vh;
             display: flex;
             flex-direction: column;
-        }
-
-        .header {
+        }        .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -38,16 +41,45 @@
             background: linear-gradient(135deg, rgba(139, 0, 0, 0.3), rgba(184, 15, 10, 0.3));
             border: 2px solid #d4af37;
             border-radius: 10px;
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3),
+                        0 0 40px rgba(212, 175, 55, 0.2),
+                        inset 0 0 20px rgba(212, 175, 55, 0.1);
             margin-bottom: 20px;
+            animation: neonBorderPulse 3s ease-in-out infinite;
         }
 
-        .title {
+        @keyframes neonBorderPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.3),
+                            0 0 40px rgba(212, 175, 55, 0.2),
+                            inset 0 0 20px rgba(212, 175, 55, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(212, 175, 55, 0.5),
+                            0 0 60px rgba(212, 175, 55, 0.3),
+                            inset 0 0 30px rgba(212, 175, 55, 0.2);
+            }
+        }        .title {
             font-family: 'Cinzel', serif;
             font-size: 2.5em;
             color: #d4af37;
-            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5),
-                         0 0 20px rgba(212, 175, 55, 0.3);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.8),
+                         0 0 20px rgba(212, 175, 55, 0.6),
+                         0 0 30px rgba(212, 175, 55, 0.4);
+            animation: neonTextGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonTextGlow {
+            from {
+                text-shadow: 0 0 10px rgba(212, 175, 55, 0.8),
+                             0 0 20px rgba(212, 175, 55, 0.6),
+                             0 0 30px rgba(212, 175, 55, 0.4);
+            }
+            to {
+                text-shadow: 0 0 15px rgba(212, 175, 55, 1),
+                             0 0 30px rgba(212, 175, 55, 0.8),
+                             0 0 45px rgba(212, 175, 55, 0.6);
+            }
         }
 
         .user-info {
@@ -65,9 +97,7 @@
             border: 1px solid #8ab4f8;
             border-radius: 5px;
             font-family: 'Courier New', monospace;
-        }
-
-        .new-chat-btn {
+        }        .new-chat-btn {
             padding: 10px 25px;
             background: linear-gradient(135deg, #d32f2f, #c62828);
             color: white;
@@ -78,13 +108,28 @@
             font-weight: 700;
             font-size: 1em;
             transition: all 0.3s ease;
-            box-shadow: 0 0 15px rgba(211, 47, 47, 0.4);
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.4),
+                        0 0 25px rgba(212, 175, 55, 0.3);
+            animation: buttonNeonPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes buttonNeonPulse {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(211, 47, 47, 0.4),
+                            0 0 25px rgba(212, 175, 55, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(211, 47, 47, 0.6),
+                            0 0 40px rgba(212, 175, 55, 0.5);
+            }
         }
 
         .new-chat-btn:hover {
             background: linear-gradient(135deg, #e53935, #d32f2f);
-            box-shadow: 0 0 25px rgba(211, 47, 47, 0.6);
+            box-shadow: 0 0 30px rgba(211, 47, 47, 0.8),
+                        0 0 50px rgba(212, 175, 55, 0.6);
             transform: translateY(-2px);
+            animation: none;
         }
 
         .chat-container {
@@ -93,9 +138,7 @@
             flex-direction: column;
             gap: 20px;
             overflow: hidden;
-        }
-
-        .history-box {
+        }        .history-box {
             flex: 1;
             background: rgba(0, 0, 0, 0.5);
             border: 3px solid #d4af37;
@@ -103,7 +146,24 @@
             padding: 20px;
             overflow-y: auto;
             box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7),
-                        0 0 20px rgba(212, 175, 55, 0.2);
+                        0 0 20px rgba(212, 175, 55, 0.2),
+                        0 0 40px rgba(212, 175, 55, 0.1);
+            animation: neonBorderGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes neonBorderGlow {
+            0%, 100% {
+                border-color: #d4af37;
+                box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7),
+                            0 0 20px rgba(212, 175, 55, 0.2),
+                            0 0 40px rgba(212, 175, 55, 0.1);
+            }
+            50% {
+                border-color: #ffd700;
+                box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7),
+                            0 0 30px rgba(212, 175, 55, 0.4),
+                            0 0 60px rgba(212, 175, 55, 0.2);
+            }
         }
 
         .history-box::-webkit-scrollbar {
@@ -165,11 +225,122 @@
 
         .message-bot .message-label {
             color: #2196f3;
-        }
-
-        .message-text {
+        }        .message-text {
             color: #e6e6e6;
             line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Markdown styling */
+        .message-text h1, .message-text h2, .message-text h3,
+        .message-text h4, .message-text h5, .message-text h6 {
+            color: #d4af37;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .message-text h1 { font-size: 1.8em; }
+        .message-text h2 { font-size: 1.5em; }
+        .message-text h3 { font-size: 1.3em; }
+
+        .message-text p {
+            margin: 10px 0;
+        }
+
+        .message-text ul, .message-text ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+
+        .message-text li {
+            margin: 5px 0;
+        }
+
+        .message-text code {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .message-text pre {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+        }
+
+        .message-text pre code {
+            background: none;
+            padding: 0;
+            border: none;
+            color: #e6e6e6;
+        }
+
+        .message-text blockquote {
+            border-left: 4px solid #d4af37;
+            padding-left: 15px;
+            margin: 15px 0;
+            color: #8ab4f8;
+            font-style: italic;
+        }
+
+        .message-text a {
+            color: #2196f3;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(33, 150, 243, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .message-text a:hover {
+            color: #64b5f6;
+            border-bottom-color: #64b5f6;
+            text-shadow: 0 0 5px rgba(33, 150, 243, 0.5);
+        }
+
+        .message-text table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .message-text table th,
+        .message-text table td {
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .message-text table th {
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            font-weight: 700;
+        }
+
+        .message-text table tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .message-text strong {
+            color: #ffd700;
+            font-weight: 700;
+        }
+
+        .message-text em {
+            color: #8ab4f8;
+        }
+
+        .message-text hr {
+            border: none;
+            border-top: 2px solid rgba(212, 175, 55, 0.3);
+            margin: 20px 0;
         }
 
         .loading {
@@ -205,16 +376,27 @@
             to {
                 transform: rotate(360deg);
             }
-        }
-
-        .input-container {
+        }        .input-container {
             display: flex;
             gap: 15px;
             background: rgba(0, 0, 0, 0.5);
             border: 3px solid #d4af37;
             border-radius: 10px;
             padding: 20px;
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2),
+                        0 0 40px rgba(212, 175, 55, 0.1);
+            animation: inputNeonPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes inputNeonPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.2),
+                            0 0 40px rgba(212, 175, 55, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(212, 175, 55, 0.3),
+                            0 0 60px rgba(212, 175, 55, 0.2);
+            }
         }
 
         .message-input {
@@ -228,14 +410,12 @@
             font-family: 'Roboto', sans-serif;
             outline: none;
             transition: all 0.3s ease;
-        }
-
-        .message-input:focus {
+        }        .message-input:focus {
             border-color: #d4af37;
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
-        }
-
-        .send-btn {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3),
+                        0 0 30px rgba(212, 175, 55, 0.2),
+                        inset 0 0 10px rgba(212, 175, 55, 0.1);
+        }        .send-btn {
             padding: 15px 40px;
             background: linear-gradient(135deg, #d4af37, #b8860b);
             color: #1a1a2e;
@@ -246,15 +426,30 @@
             font-weight: 700;
             font-size: 1.2em;
             transition: all 0.3s ease;
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4),
+                        0 0 40px rgba(212, 175, 55, 0.2);
             text-transform: uppercase;
             letter-spacing: 2px;
+            animation: sendButtonGlow 2.5s ease-in-out infinite;
+        }
+
+        @keyframes sendButtonGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.4),
+                            0 0 40px rgba(212, 175, 55, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(212, 175, 55, 0.6),
+                            0 0 60px rgba(212, 175, 55, 0.3);
+            }
         }
 
         .send-btn:hover {
             background: linear-gradient(135deg, #ffd700, #d4af37);
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.8),
+                        0 0 80px rgba(212, 175, 55, 0.4);
             transform: translateY(-3px);
+            animation: none;
         }
 
         .send-btn:active {
@@ -302,9 +497,21 @@
                 <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
             </div>
         </div>
-    </div>
+    </div>    <script>
+        // Configure marked.js
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(code, { language: lang }).value;
+                    } catch (err) {}
+                }
+                return hljs.highlightAuto(code).value;
+            }
+        });
 
-    <script>
         let currentUserId = null;
         let isLoading = false;
 
@@ -321,9 +528,7 @@
             } catch (error) {
                 console.error('Error loading history:', error);
             }
-        }
-
-        function displayHistory(history) {
+        }        function displayHistory(history) {
             const historyBox = document.getElementById('historyBox');
             
             if (history.length === 0) {
@@ -337,18 +542,27 @@
                 const messageDiv = document.createElement('div');
                 messageDiv.className = 'message';
                 
+                // Render markdown for both user and bot messages
+                const userHtml = marked.parse(conversation.user || '');
+                const botHtml = marked.parse(conversation.bot || '');
+                
                 messageDiv.innerHTML = `
                     <div class="message-user">
                         <div class="message-label">⚡ You</div>
-                        <div class="message-text">${escapeHtml(conversation.user)}</div>
+                        <div class="message-text">${userHtml}</div>
                     </div>
                     <div class="message-bot">
                         <div class="message-label">🛡️ Law Bot</div>
-                        <div class="message-text">${escapeHtml(conversation.bot)}</div>
+                        <div class="message-text">${botHtml}</div>
                     </div>
                 `;
                 
                 historyBox.appendChild(messageDiv);
+            });
+            
+            // Apply syntax highlighting to code blocks
+            historyBox.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
             });
             
             historyBox.scrollTop = historyBox.scrollHeight;
